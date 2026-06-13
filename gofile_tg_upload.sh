@@ -1,18 +1,18 @@
 #!/bin/bash
-
 # Prompt user for required values
 read -rp "Enter ZIP file name: " ZIP_FILE
-read -rp "Enter JSON file name: " JSON_FILE
+read -rp "Enter JSON file name (optional, press Enter to skip): " JSON_FILE
 read -rp "Enter Telegram Bot Token: " TG_TOKEN
 read -rp "Enter Telegram Chat ID: " TG_CHAT_ID
 
-# Validate files exist
+# Validate ZIP file exists (required)
 if [ ! -f "$ZIP_FILE" ]; then
     echo "ZIP file not found: $ZIP_FILE"
     exit 1
 fi
 
-if [ ! -f "$JSON_FILE" ]; then
+# Validate JSON file exists only if provided (optional)
+if [ -n "$JSON_FILE" ] && [ ! -f "$JSON_FILE" ]; then
     echo "JSON file not found: $JSON_FILE"
     exit 1
 fi
@@ -24,7 +24,6 @@ chmod +x upload.sh
 upload_file() {
     local FILE="$1"
     local LABEL="$2"
-
     if [ -n "$FILE" ] && [ -f "$FILE" ]; then
         echo "Uploading $FILE..." >&2
         RESPONSE=$(bash upload.sh "$FILE" 2>&1)
@@ -57,16 +56,12 @@ MESSAGE="✅ *Build Upload Complete!*
 
 [ -n "$JSON_URL" ] && MESSAGE="${MESSAGE}
 📋 *JSON:* ${JSON_URL}"
-
 [ -n "$BOOT_URL" ] && MESSAGE="${MESSAGE}
 🥾 *Boot:* ${BOOT_URL}"
-
 [ -n "$INIT_BOOT_URL" ] && MESSAGE="${MESSAGE}
 🥾 *Init Boot:* ${INIT_BOOT_URL}"
-
 [ -n "$VENDOR_BOOT_URL" ] && MESSAGE="${MESSAGE}
 🥾 *Vendor Boot:* ${VENDOR_BOOT_URL}"
-
 [ -n "$RECOVERY_URL" ] && MESSAGE="${MESSAGE}
 🔧 *Recovery:* ${RECOVERY_URL}"
 
